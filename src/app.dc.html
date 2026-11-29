@@ -347,9 +347,14 @@
   </sc-for>
 
   <div sc-camel-on-drag-over="{{ pool.onOver }}" sc-camel-on-drag-leave="{{ pool.onLeave }}" sc-camel-on-drop="{{ pool.onDrop }}" style="display:flex;flex-direction:column;gap:18px;border-radius:18px;border:1px {{ pool.borderStyle }} {{ pool.borderColor }};background:{{ pool.bg }};padding:18px;transition:background .15s,border-color .15s;">
-    <div style="display:flex;align-items:baseline;gap:12px;">
+    <div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:10px 12px;">
       <div style="font-family:'Oxanium',sans-serif;font-weight:800;font-size:20px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);">Player pool</div>
       <div style="font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);">{{ poolLabel }}</div>
+      <div style="margin-left:auto;position:relative;display:flex;align-items:center;align-self:center;">
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" style="position:absolute;left:11px;pointer-events:none;color:var(--muted);"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.5 10.5 L14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <input type="text" value="{{ q }}" sc-camel-on-change="{{ onSearch }}" sc-camel-on-key-down="{{ onSearchKey }}" placeholder="Search players" aria-label="Search players" style="font-family:'Chakra Petch',sans-serif;font-size:14px;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:999px;padding:7px 32px 7px 32px;outline:none;width:220px;max-width:52vw;" style-focus="border-color:#c3a2ff;">
+        <sc-if value="{{ hasQ }}"><button sc-camel-on-click="{{ clearSearch }}" aria-label="Clear search" title="Clear search" style="position:absolute;right:6px;width:22px;height:22px;border-radius:50%;border:none;background:transparent;color:var(--muted);font-size:15px;line-height:1;cursor:pointer;padding:0;" style-hover="color:var(--ink);">×</button></sc-if>
+      </div>
     </div>
     <div style="display:flex;flex-wrap:wrap;gap:0.22in;min-height:{{ rowMin }};">
       <sc-for list="{{ poolCards }}" as="p" hint-placeholder-count="8">
@@ -360,7 +365,7 @@
         </div>
       </sc-for>
       <sc-if value="{{ poolEmpty }}">
-        <div style="color:var(--faint);font-size:13px;">Every player is on a team.</div>
+        <div style="color:var(--faint);font-size:13px;">{{ poolEmptyMsg }}</div>
       </sc-if>
     </div>
   </div>
@@ -591,7 +596,7 @@ const dragGhost = e => {
 };
 
 class Component extends DCLogic {
-  state = { flipped: {}, teams: [], over: null, drag: null, copied: false, sizeIdx: 0, sortBy: 'stars', sortRev: false, editMode: false, form: null, dl: false, light: false, collapsed: {}, admin: false };
+  state = { flipped: {}, teams: [], over: null, drag: null, copied: false, sizeIdx: 0, sortBy: 'stars', sortRev: false, editMode: false, form: null, dl: false, light: false, collapsed: {}, admin: false, q: '' };
   applyTheme(light) { document.body.classList.toggle('light', light); document.body.style.background = light ? '#f4f2f8' : ''; document.body.style.color = light ? '#17131f' : ''; try { localStorage.setItem('nstc-theme-v1', light ? 'light' : 'dark'); } catch (e) {} }
   componentDidMount() {
     try {
@@ -785,7 +790,10 @@ class Component extends DCLogic {
       ...this.zone(t.id)
     }));
     const cmp = SORTS[this.state.sortBy] || SORTS.stars, rev = this.state.sortRev;
-    const poolCards = SORTED.filter(r => !taken.has(r[0])).sort((a, b) => rev ? cmp(b, a) : cmp(a, b)).map(r => byName[r[0]]);
+    // Search filters the pool by player name (case-insensitive, anywhere in the name).
+    const q = this.state.q.trim().toLowerCase();
+    const poolAll = SORTED.filter(r => !taken.has(r[0]));
+    const poolCards = poolAll.filter(r => !q || String(r[0]).toLowerCase().includes(q)).sort((a, b) => rev ? cmp(b, a) : cmp(a, b)).map(r => byName[r[0]]);
     const ARROWS = { stars: ['↓', '↑'], name: ['A–Z', 'Z–A'], striker: ['A–Z', 'Z–A'] };
     const f = this.state.form || blankForm();
     const chip = on => on ? { bg: '#c3a2ff', color: '#0a0810', border: '#c3a2ff' } : { bg: 'var(--fill)', color: 'var(--ink)', border: 'var(--line)' };
@@ -838,7 +846,12 @@ class Component extends DCLogic {
       onSize: e => { const v = +e.target.value; this.setState({ sizeIdx: v }); try { localStorage.setItem('nstc-card-size-v1', String(v)); } catch (err) {} },
       pool: this.zone('__pool'),
       poolCards, poolEmpty: !poolCards.length,
-      poolLabel: poolCards.length + ' of ' + SORTED.length + ' available',
+      poolLabel: q ? poolCards.length + (poolCards.length === 1 ? ' match' : ' matches') : poolCards.length + ' of ' + SORTED.length + ' available',
+      poolEmptyMsg: q && poolAll.length ? 'No players match "' + this.state.q.trim() + '".' : 'Every player is on a team.',
+      q: this.state.q, hasQ: !!this.state.q,
+      onSearch: e => this.setState({ q: e.target.value }),
+      onSearchKey: e => { if (e.key === 'Escape') this.setState({ q: '' }); },
+      clearSearch: () => this.setState({ q: '' }),
       endDrag: () => this.setState({ drag: null, over: null }),
       addTeam: () => this.setTeams(ts => [...ts, { id: 't' + Date.now(), name: 'Team ' + (ts.length + 1), members: [] }]),
       clearTeams: () => { if (!this.state.teams.length || confirm('Delete all teams?')) this.setTeams(() => []); },
