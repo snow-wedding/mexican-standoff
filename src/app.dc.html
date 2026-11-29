@@ -403,7 +403,7 @@ const CAPTAINS = new Set([]);
 // Casters get the caster card: their own art if the row has casterPhoto/casterBack, otherwise the default caster art.
 const CASTERS = new Set(['festival','pred','gale']);
 // Previous tournament winners: a crown sits on top of their card.
-const CHAMPIONS = new Set(['soletta','avunew','nutellasauce','kryto','staro','cookielord18','madammoistur']);
+const CHAMPIONS = new Set(['soletta','avunew','nutellasauce','kryto','staro','cookielord18']);
 const CASTER_FRONT = 'uploads/caster/caster-front.svg', CASTER_BACK = 'uploads/caster/caster-back.svg';
 const RAW = [
 ["Ponch",5,"Serenith, Hurricane, Hel","Serenith, Alysnes, Freyr, Hurricane, Tricera, Stego, Narukami, Hel","","Champion","Indestructible"],
@@ -564,6 +564,32 @@ const formFrom = i => {
 const withExtras = (list, vals) => [...list, ...vals.filter(v => v && !list.includes(v))];
 const blankForm = () => ({ editIdx: null, name: '', stars: 3, top: ['', '', ''], strikers: [], customs: [], rank: '', peak: '', err: '' });
 
+// Drag preview: Chrome on macOS garbles the default drag image of a card (gradient-clipped text, 3D flip, CSS zoom).
+// Hand it a flat copy instead: visible face only, no zoom or 3D, solid-colour text.
+const dragGhost = e => {
+  try {
+    const src = e.currentTarget, z = parseFloat(src.style.zoom) || 1, r = src.getBoundingClientRect();
+    const g = src.cloneNode(true);
+    g.style.zoom = '1'; g.style.position = 'fixed'; g.style.left = '-10000px'; g.style.top = '0'; g.style.pointerEvents = 'none';
+    const card = g.querySelector('[data-screen-label]'), spin = card && card.firstElementChild;
+    if (spin) {
+      const back = /180/.test(spin.style.transform);
+      card.style.perspective = 'none';
+      spin.style.transform = 'none'; spin.style.transformStyle = 'flat'; spin.style.transition = 'none';
+      [...spin.children].forEach((f, k) => { f.style.transform = 'none'; f.style.display = k === (back ? 1 : 0) ? '' : 'none'; });
+    }
+    g.querySelectorAll('*').forEach(el => {
+      const s = el.style;
+      if (s.backgroundClip !== 'text' && s.webkitBackgroundClip !== 'text') return;
+      const end = (s.backgroundImage.match(/(#[0-9a-f]{3,8}|rgba?\([^)]*\))\s*100%\)\s*$/i) || [])[1];
+      s.backgroundImage = 'none'; s.backgroundClip = 'border-box'; s.webkitBackgroundClip = 'border-box'; s.color = end || '#f1eef8';
+    });
+    document.body.appendChild(g);
+    e.dataTransfer.setDragImage(g, (e.clientX - r.left) / z, (e.clientY - r.top) / z);
+    setTimeout(() => g.remove(), 0);
+  } catch (err) {}
+};
+
 class Component extends DCLogic {
   state = { flipped: {}, teams: [], over: null, drag: null, copied: false, sizeIdx: 0, sortBy: 'stars', sortRev: false, editMode: false, form: null, dl: false, light: false, collapsed: {}, admin: false };
   applyTheme(light) { document.body.classList.toggle('light', light); document.body.style.background = light ? '#f4f2f8' : ''; document.body.style.color = light ? '#17131f' : ''; try { localStorage.setItem('nstc-theme-v1', light ? 'light' : 'dark'); } catch (e) {} }
@@ -694,7 +720,7 @@ class Component extends DCLogic {
       onArchive: e => { e.stopPropagation(); if (IDX[name] != null) this.setArchived(IDX[name], true); },
       onEdit: e => { e.stopPropagation(); if (IDX[name] != null) this.setState({ form: formFrom(IDX[name]) }); },
       onUnassign: e => { e.stopPropagation(); this.setTeams(ts => ts.map(x => ({ ...x, members: x.members.filter(m => m !== name) }))); },
-      onDragStart: e => { e.dataTransfer.setData('text/plain', name); e.dataTransfer.effectAllowed = 'move'; setTimeout(() => this.setState({ drag: name }), 0); },
+      onDragStart: e => { e.dataTransfer.setData('text/plain', name); e.dataTransfer.effectAllowed = 'move'; dragGhost(e); setTimeout(() => this.setState({ drag: name }), 0); },
       nameSize: name.length > 18 ? 10 : name.length > 12 ? 13 : 17,
       frame: ex.rainbow ? 'linear-gradient(160deg,#ff5f6d 0%,#ffb347 18%,#fff275 34%,#6ee7a8 50%,#5ecbff 66%,#8b7bff 82%,#ff6ec7 100%)' : `linear-gradient(160deg,${bt.a} 0%,${bt.b} 45%,${hex(bt.a,.35)} 70%,${bt.a} 100%)`,
       glow: ex.rainbow ? 'rgba(139,123,255,.55)' : hex(bt.b, .55), line: hex(bt.a, .45), accent: t.a,
@@ -719,7 +745,13 @@ class Component extends DCLogic {
         ? { fill: t.a, shadow: `drop-shadow(0 0 3px ${hex(t.a,.7)})` }
         : { fill: 'rgba(255,255,255,.14)', shadow: 'none' })
     };
-    c.crownList = CHAMPIONS.has(lc(name)) ? [1] : [];
+    const champ = CHAMPIONS.has(lc(name));
+    c.crownList = champ ? [1] : [];
+    // Winners: the crown's light streak also sweeps across the name and the border (cwShine keyframes in Player Card).
+    const SHEEN = 'linear-gradient(115deg,rgba(255,255,255,0) 40%,rgba(255,255,255,.8) 50%,rgba(255,255,255,0) 60%) 0 0/300% 100% no-repeat';
+    c.nameBg = champ ? `${SHEEN}, ${c.text}` : c.text;
+    if (champ) c.frame = `${SHEEN}, ${c.frame}`;
+    c.shine = champ ? 'cwShine 4s linear infinite' : 'none';
     c.isCas = cas; c.onCaster = e => { e.stopPropagation(); this.toggleCaster(name); };
     c.casBg = cas ? t.a : 'rgba(10,8,16,.55)'; c.casColor = cas ? '#0a0810' : '#e6e1f2'; c.casBorder = cas ? t.a : 'rgba(255,255,255,.28)';
     // Caster card: caster art on both sides, CASTER on the front, no striker or rank details.
