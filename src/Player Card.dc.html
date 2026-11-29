@@ -27,7 +27,7 @@
         <div style="flex:none;height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0 14px;position:relative;z-index:3;background:{{ p.plateBg }};box-shadow:{{ p.plateLine }};animation:{{ p.shine }};" data-shine>
           <div style="font-family:'Oxanium',sans-serif;font-weight:800;font-size:{{ p.nameSize }}px;line-height:1.15;letter-spacing:.06em;text-decoration:{{ p.capDeco }};text-decoration-thickness:2px;padding-bottom:4px;margin-bottom:-4px;text-underline-offset:3px;text-transform:uppercase;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;background:{{ p.nameBg }};-webkit-background-clip:text;background-clip:text;color:transparent;animation:{{ p.shine }};" data-shine data-clip>{{ p.name }}</div>
           <div style="display:flex;gap:2px;">
-            <sc-for list="{{ p.stars }}" as="s" hint-placeholder-count="5">
+            <sc-for list="{{ p.stars }}" as="s" hint-placeholder-count="6">
               <svg viewBox="0 0 24 24" width="11" height="11" style="display:block;filter:{{ s.shadow }};"><polygon points="12,2.5 14.8,8.7 21.5,9.4 16.4,13.9 17.9,20.5 12,17.1 6.1,20.5 7.6,13.9 2.5,9.4 9.2,8.7" fill="{{ s.fill }}" stroke-linejoin="round"></polygon></svg>
             </sc-for>
           </div>
@@ -86,7 +86,7 @@
         <div style="flex:none;height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0 14px;position:relative;z-index:3;background:{{ p.plateBg }};box-shadow:{{ p.plateLine }};animation:{{ p.shine }};" data-shine>
           <div style="font-family:'Oxanium',sans-serif;font-weight:800;font-size:{{ p.nameSize }}px;line-height:1.15;letter-spacing:.06em;text-decoration:{{ p.capDeco }};text-decoration-thickness:2px;padding-bottom:4px;margin-bottom:-4px;text-underline-offset:3px;text-transform:uppercase;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;background:{{ p.nameBg }};-webkit-background-clip:text;background-clip:text;color:transparent;animation:{{ p.shine }};" data-shine data-clip>{{ p.name }}</div>
           <div style="display:flex;gap:2px;">
-            <sc-for list="{{ p.stars }}" as="s" hint-placeholder-count="5">
+            <sc-for list="{{ p.stars }}" as="s" hint-placeholder-count="6">
               <svg viewBox="0 0 24 24" width="11" height="11" style="display:block;filter:{{ s.shadow }};"><polygon points="12,2.5 14.8,8.7 21.5,9.4 16.4,13.9 17.9,20.5 12,17.1 6.1,20.5 7.6,13.9 2.5,9.4 9.2,8.7" fill="{{ s.fill }}" stroke-linejoin="round"></polygon></svg>
             </sc-for>
           </div>

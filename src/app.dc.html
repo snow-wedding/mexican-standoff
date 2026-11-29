@@ -746,7 +746,7 @@ class Component extends DCLogic {
         : { name: n, color: '#e6e1f2', bg: 'rgba(255,255,255,.06)', border: 'rgba(255,255,255,.12)' }),
       strikerCount: sl.length || '', noStrikers: !sl.length,
       customs: cl, customCount: cl.length || '', noCustoms: !cl.length,
-      stars: Array.from({ length: Math.max(5, stars) }, (_, k) => k + 1).map(i => i <= stars
+      stars: Array.from({ length: Math.max(6, stars) }, (_, k) => k + 1).map(i => i <= stars
         ? { fill: t.a, shadow: `drop-shadow(0 0 3px ${hex(t.a,.7)})` }
         : { fill: 'rgba(255,255,255,.14)', shadow: 'none' })
     };
@@ -822,7 +822,7 @@ class Component extends DCLogic {
       onBackdrop: e => { if (e.target === e.currentTarget) this.setState({ form: null }); },
       savePlayer: () => this.savePlayer(),
       fName: f.name, onFName: e => this.setForm({ name: e.target.value }),
-      starOpts: [1, 2, 3, 4, 5].map(n => ({ label: n + '★', ...chip(n === f.stars), onClick: () => this.setForm({ stars: n }) })),
+      starOpts: [1, 2, 3, 4, 5, 6].map(n => ({ label: n + '★', ...chip(n === f.stars), onClick: () => this.setForm({ stars: n }) })),
       topSlots: [0, 1, 2].map(k => ({ label: k === 0 ? '1 · Shown on card' : String(k + 1), value: f.top[k], onChange: e => { const v = e.target.value; this.setState(s => { const top = [...s.form.top]; top[k] = v; return { form: { ...s.form, top, err: '' } }; }); } })),
       strikerNames: withExtras(STRIKERS, f.top), rankNames: withExtras(RANKS, [f.rank, f.peak]),
       strikerChips: withExtras(STRIKERS, f.strikers).map(n => ({ name: n, ...chip(f.strikers.includes(n)), onClick: () => this.toggleIn('strikers', n) })),
