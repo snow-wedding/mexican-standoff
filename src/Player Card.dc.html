@@ -95,8 +95,11 @@
           <div style="position:absolute;inset:0;background:repeating-linear-gradient(115deg,transparent 0 18px,rgba(255,255,255,.035) 18px 19px);"></div>
           <div style="position:absolute;left:50%;top:44%;width:180px;height:180px;transform:translate(-50%,-50%) rotate(45deg);border:1px solid {{ p.line }};opacity:.25;"></div>
           <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,8,16,.35) 0%,rgba(10,8,16,.8) 100%);"></div>
+          <sc-for list="{{ p.backFillList }}" as="u" hint-placeholder-count="0">
+            <div style="position:absolute;inset:-14px;background-image:url({{ u }});background-size:cover;background-position:center;filter:blur(10px) brightness(.55);"></div>
+          </sc-for>
           <sc-for list="{{ p.backPhotoList }}" as="u" hint-placeholder-count="0">
-            <div style="position:absolute;inset:0;background-image:url({{ u }});background-size:cover;background-position:center 20%;"></div>
+            <div style="position:absolute;inset:0;background-image:url({{ u }});background-size:{{ p.backSize }};background-position:{{ p.backPos }};background-repeat:no-repeat;"></div>
           </sc-for>
           <sc-if value="{{ p.hasBack }}" hint-placeholder-val="{{ true }}">
           <div style="position:relative;height:100%;box-sizing:border-box;padding:10px 10px 36px;display:flex;flex-direction:column;gap:9px;">
