@@ -716,7 +716,9 @@ class Component extends DCLogic {
     const others = picks.slice(1).map(src).filter(Boolean);
     const sl = split(strk), cl = split(cust);
     const cas = isCas(name);
-    const bt = ex.red ? TIERS[6] : t; // border colors (ex.red = red border)
+    // Border colors: ex.red = red border; 6-star players get an orange border (the rest of the 6-star card stays red).
+    const ORANGE = { a:"#ff8a1f", b:"#c4470a" };
+    const bt = ex.red ? TIERS[6] : t === TIERS[6] ? ORANGE : t;
     const c = {
 
       name, rank, peak, showRank, rankText: rank,
